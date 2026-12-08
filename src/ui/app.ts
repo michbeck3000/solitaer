@@ -828,18 +828,11 @@ export class App {
     const dy = Math.round(fromRect.top - toRect.top);
     if (dx === 0 && dy === 0) return;
 
-    const lift = Math.min(26, Math.hypot(dx, dy) * 0.12);
-    const tilt = dx >= 0 ? -3 : 3;
-
     card.classList.add('foundation-fly');
     const animation = card.animate(
       [
-        { transform: `translate(${dx}px, ${dy}px) rotate(0deg) scale(1)` },
-        {
-          transform: `translate(${dx * 0.55}px, ${dy * 0.55 - lift}px) rotate(${tilt}deg) scale(1.05)`,
-          offset: 0.55,
-        },
-        { transform: 'translate(0, 0) rotate(0deg) scale(1)' },
+        { transform: `translate3d(${dx}px, ${dy}px, 0)` },
+        { transform: 'translate3d(0, 0, 0)' },
       ],
       {
         duration: 300,
