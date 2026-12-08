@@ -13,6 +13,7 @@ import {
   type Destination,
   type Move,
   type Source,
+  type Suit,
 } from '../game/engine';
 import {
   EMPTY_STATS,
@@ -56,6 +57,9 @@ interface DragState {
 interface InstallPromptEvent extends Event {
   prompt: () => Promise<void>;
 }
+
+/** Sichtbare Reihenfolge der Ablagestapel; die interne Suiten-Reihenfolge bleibt unverändert. */
+const FOUNDATION_ORDER: readonly Suit[] = ['C', 'S', 'H', 'D'];
 
 function mustGet<T extends HTMLElement>(id: string): T {
   const element = document.getElementById(id);
@@ -339,7 +343,8 @@ export class App {
     this.topRowEl.replaceChildren();
 
     const foundations = el('div', 'foundations');
-    SUITS.forEach((suit, index) => {
+    FOUNDATION_ORDER.forEach((suit) => {
+      const index = SUITS.indexOf(suit);
       const pile = this.game.state.foundations[index];
       const slot = el('div', 'slot');
       slot.dataset.drop = `foundation:${index}`;
@@ -840,9 +845,9 @@ export class App {
       const destination: Destination = { type: 'foundation', index };
       if (canMove(this.game.state, drag.source, drag.cardIndex, destination)) {
         if (this.settings.hints) {
-          const target = this.topRowEl.querySelectorAll<HTMLElement>(
-            '[data-drop]',
-          )[index];
+          const target = this.topRowEl.querySelector<HTMLElement>(
+            `[data-drop="foundation:${index}"]`,
+          );
           target?.classList.add('can-drop');
         }
         drag.legal.add(dropKey(destination));
