@@ -71,6 +71,10 @@ button {
   text-shadow: 0 2px 8px #00000059;
 }
 
+.app-title .light {
+  color: #fffdf4;
+}
+
 .topbar {
   display: flex;
   gap: var(--gap);
