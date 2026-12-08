@@ -390,9 +390,15 @@ export class App {
       columnEl.dataset.drop = `tableau:${columnIndex}`;
       if (column.length === 0) columnEl.classList.add('empty');
       column.forEach((card, cardIndex) => {
-        columnEl.append(
-          this.cardElement(card, { type: 'tableau', index: columnIndex }, cardIndex),
+        const element = this.cardElement(
+          card,
+          { type: 'tableau', index: columnIndex },
+          cardIndex,
         );
+        if (card.faceUp && cardIndex > 0 && !column[cardIndex - 1].faceUp) {
+          element.classList.add('flip-start');
+        }
+        columnEl.append(element);
       });
       this.highlightIfLegal(columnEl, {
         type: 'tableau',
@@ -496,9 +502,19 @@ export class App {
       const available = viewportHeight - tableauTop - 12;
 
       const naturalStrip = rect.height * 0.44;
+      const flipGap = rect.height * 0.16;
       let strip = naturalStrip;
       if (maxCards > 1) {
-        const needed = rect.height + (maxCards - 1) * naturalStrip;
+        const hasFlip = this.game.state.tableau.some((column) =>
+          column.some(
+            (card, index) =>
+              index > 0 && card.faceUp && !column[index - 1].faceUp,
+          ),
+        );
+        const needed =
+          rect.height +
+          (maxCards - 1) * naturalStrip +
+          (hasFlip ? flipGap : 0);
         if (needed > available && available > rect.height) {
           strip = Math.max(15, (available - rect.height) / (maxCards - 1));
         }
