@@ -427,6 +427,12 @@ button {
   outline-style: solid;
 }
 
+.card.foundation-fly {
+  z-index: 80;
+  pointer-events: none;
+  will-change: transform;
+}
+
 .slot.can-drop {
   outline: 3px dashed var(--gold);
   outline-offset: 2px;
