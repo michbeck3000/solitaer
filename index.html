@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b4f33" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Hoefis Solitär" />
+    <meta
+      name="description"
+      content="Klondike-Solitär mit großen Karten – ohne Werbung, offline spielbar."
+    />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <title>Hoefis Solitär</title>
+  </head>
+  <body>
+    <div id="app">
+      <header class="topbar">
+        <button class="btn" id="btn-menu" type="button">
+          <span class="ico" aria-hidden="true">☰</span><span>Menü</span>
+        </button>
+        <button class="btn" id="btn-undo" type="button">
+          <span class="ico" aria-hidden="true">↶</span><span>Rückgängig</span>
+        </button>
+        <button class="btn" id="btn-new" type="button">
+          <span class="ico" aria-hidden="true">＋</span><span>Neues Spiel</span>
+        </button>
+      </header>
+
+      <main id="board">
+        <div class="top-row" id="top-row"></div>
+        <div class="tableau" id="tableau"></div>
+      </main>
+
+      <button id="btn-finish" class="finish-float" type="button" hidden>
+        ✨ Fertig spielen
+      </button>
+
+      <dialog id="menu-dialog" class="dialog">
+        <h2>Menü</h2>
+        <div class="menu-list">
+          <button class="btn wide" id="menu-resume" type="button">Weiterspielen</button>
+          <button class="btn wide" id="menu-new" type="button">Neues Spiel</button>
+          <button class="btn wide" id="menu-stats" type="button">Statistik</button>
+          <button class="btn wide" id="menu-help" type="button">Spielanleitung</button>
+          <button class="btn wide" id="menu-install" type="button" hidden>
+            App installieren
+          </button>
+        </div>
+      </dialog>
+
+      <dialog id="stats-dialog" class="dialog">
+        <h2>Statistik</h2>
+        <dl class="stats-grid" id="stats-grid"></dl>
+        <div class="dialog-actions">
+          <button class="btn" id="stats-close" type="button">Schließen</button>
+        </div>
+        <button class="link-btn" id="stats-reset" type="button">
+          Statistik zurücksetzen
+        </button>
+      </dialog>
+
+      <dialog id="help-dialog" class="dialog">
+        <h2>So wird gespielt</h2>
+        <div class="help-text">
+          <p>
+            Ziel ist es, alle Karten nach Farben sortiert auf die vier
+            Ablagestapel oben zu legen – jede Farbe von <b>Ass</b> bis
+            <b>König</b>.
+          </p>
+          <p>
+            In den sieben Reihen darfst du Karten <b>absteigend</b> und mit
+            <b>abwechselnden Farben</b> (rot auf schwarz, schwarz auf rot)
+            ablegen. Eine leere Reihe ist nur für einen <b>König</b> frei.
+          </p>
+          <p>
+            Tippe auf eine Karte, um sie auszuwählen. Mögliche Ziele leuchten
+            auf. Tippe dann auf das Ziel. Du kannst Karten auch mit dem Finger
+            ziehen.
+          </p>
+          <p>
+            Rechts oben liegen der Nachziehstapel und der Ablagestapel. Tippe
+            auf den Nachziehstapel, um eine Karte aufzudecken. Ist er leer,
+            tippst du erneut, um alle Karten neu zu mischen.
+          </p>
+          <p>
+            Mit <b>Rückgängig</b> machst du jeden Zug rückgängig. Wenn nur noch
+            offene Karten übrig sind, kannst du mit <b>Fertig spielen</b>
+            abkürzen.
+          </p>
+        </div>
+        <div class="dialog-actions">
+          <button class="btn" id="help-close" type="button">Schließen</button>
+        </div>
+      </dialog>
+
+      <dialog id="confirm-dialog" class="dialog">
+        <h2 id="confirm-title">Sicher?</h2>
+        <p id="confirm-text" class="dialog-text"></p>
+        <div class="dialog-actions">
+          <button class="btn secondary" id="confirm-cancel" type="button">
+            Abbrechen
+          </button>
+          <button class="btn danger" id="confirm-ok" type="button">Ja</button>
+        </div>
+      </dialog>
+
+      <dialog id="win-dialog" class="dialog win">
+        <div class="win-emoji" aria-hidden="true">🎉</div>
+        <h2>Gewonnen!</h2>
+        <p class="win-text" id="win-text"></p>
+        <div class="dialog-actions">
+          <button class="btn" id="win-new" type="button">Neues Spiel</button>
+        </div>
+      </dialog>
+
+      <div class="drag-layer" id="drag-layer"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
