@@ -449,7 +449,8 @@ export class App {
       const suit = SUIT_SYMBOL[card.suit];
       element.innerHTML = `
         <span class="corner tl"><span class="r">${rank}</span><span class="s">${suit}</span></span>
-        <span class="center"><span class="r">${rank}</span><span class="s">${suit}</span></span>
+        <span class="corner br"><span class="r">${rank}</span><span class="s">${suit}</span></span>
+        <span class="bigpip">${suit}</span>
       `;
       element.setAttribute(
         'aria-label',
