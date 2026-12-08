@@ -26,6 +26,7 @@ import {
   type Stats,
 } from '../game/stats';
 import { clearSave, loadGame, saveGame } from '../game/storage';
+import { loadSettings, saveSettings, type Settings } from '../game/settings';
 
 interface Selection {
   source: Source;
@@ -108,6 +109,7 @@ function parseCard(element: HTMLElement): CardRef | null {
 export class App {
   private game!: SolitaireGame;
   private stats: Stats = { ...EMPTY_STATS };
+  private settings: Settings = loadSettings();
   private selection: Selection | null = null;
   private drag: DragState | null = null;
   private autoFinishMoves: Move[] | null = null;
@@ -132,6 +134,7 @@ export class App {
   private confirmText = mustGet<HTMLParagraphElement>('confirm-text');
   private confirmOk = mustGet<HTMLButtonElement>('confirm-ok');
   private installBtn = mustGet<HTMLButtonElement>('menu-install');
+  private hintsBtn = mustGet<HTMLButtonElement>('menu-hints');
   private dragLayer = mustGet<HTMLDivElement>('drag-layer');
   private pendingConfirm: (() => void) | null = null;
   private installEvent: InstallPromptEvent | null = null;
@@ -153,6 +156,7 @@ export class App {
     }
 
     this.lastTick = performance.now();
+    this.syncHintsButton();
     this.bindEvents();
     this.setupInstallPrompt();
 
@@ -306,6 +310,18 @@ export class App {
 
   // ---------- Rendering ----------
 
+  private toggleHints(): void {
+    this.settings = { ...this.settings, hints: !this.settings.hints };
+    saveSettings(this.settings);
+    this.syncHintsButton();
+    this.render();
+  }
+
+  private syncHintsButton(): void {
+    this.hintsBtn.textContent = `Zugtipps: ${this.settings.hints ? 'An' : 'Aus'}`;
+    this.hintsBtn.setAttribute('aria-pressed', String(this.settings.hints));
+  }
+
   private render(): void {
     this.renderTopRow();
     this.renderTableau();
@@ -409,6 +425,7 @@ export class App {
   }
 
   private highlightIfLegal(element: HTMLElement, destination: Destination): void {
+    if (!this.settings.hints) return;
     if (!this.selection) return;
     if (
       canMove(
@@ -572,6 +589,7 @@ export class App {
       this.menuDialog.close();
       this.helpDialog.showModal();
     });
+    this.hintsBtn.addEventListener('click', () => this.toggleHints());
     mustGet<HTMLButtonElement>('stats-close').addEventListener('click', () =>
       this.statsDialog.close(),
     );
@@ -820,11 +838,13 @@ export class App {
     for (let index = 0; index < 7; index++) {
       const destination: Destination = { type: 'tableau', index };
       if (canMove(this.game.state, drag.source, drag.cardIndex, destination)) {
-        const target = this.tableauEl.querySelectorAll<HTMLElement>('.column')[
-          index
-        ];
-        if (target) {
-          this.resolveDropDisplay(target).classList.add('can-drop');
+        if (this.settings.hints) {
+          const target = this.tableauEl.querySelectorAll<HTMLElement>('.column')[
+            index
+          ];
+          if (target) {
+            this.resolveDropDisplay(target).classList.add('can-drop');
+          }
         }
         drag.legal.add(dropKey(destination));
       }
@@ -832,10 +852,12 @@ export class App {
     for (let index = 0; index < 4; index++) {
       const destination: Destination = { type: 'foundation', index };
       if (canMove(this.game.state, drag.source, drag.cardIndex, destination)) {
-        const target = this.topRowEl.querySelectorAll<HTMLElement>(
-          '[data-drop]',
-        )[index];
-        target?.classList.add('can-drop');
+        if (this.settings.hints) {
+          const target = this.topRowEl.querySelectorAll<HTMLElement>(
+            '[data-drop]',
+          )[index];
+          target?.classList.add('can-drop');
+        }
         drag.legal.add(dropKey(destination));
       }
     }
@@ -853,7 +875,7 @@ export class App {
 
   private updateHover(x: number, y: number): void {
     const drag = this.drag;
-    if (!drag?.active) return;
+    if (!drag?.active || !this.settings.hints) return;
 
     const under = document.elementFromPoint(x, y);
     const dropEl =

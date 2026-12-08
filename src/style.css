@@ -167,24 +167,28 @@ button {
 }
 
 .top-row {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  display: flex;
   gap: var(--gap);
   margin-bottom: 20px;
+  container-type: inline-size;
+}
+
+.top-row .slot {
+  flex: none;
+  width: calc((100cqw - 6 * var(--gap)) / 7);
 }
 
 .foundations {
-  grid-column: 1 / span 4;
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  display: flex;
   gap: var(--gap);
+  flex: none;
 }
 
 .piles {
-  grid-column: 6 / span 2;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--gap);
+  display: flex;
+  gap: calc(var(--gap) + 18px);
+  margin-left: auto;
+  flex: none;
 }
 
 .slot {
