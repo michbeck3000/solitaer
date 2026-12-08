@@ -7,6 +7,7 @@ import {
   dealGame,
   drawFromStock,
   findAutoFinish,
+  findFoundationIndex,
   isEndgame,
   isWon,
   mulberry32,
@@ -183,6 +184,34 @@ describe('Züge', () => {
       'H8',
       'C7',
     ]);
+  });
+});
+
+describe('Automatisch ablegen', () => {
+  it('findet den passenden Ablagestapel für ein Ass', () => {
+    const state = emptyState();
+    state.tableau[0] = [card('H', 1)];
+    expect(findFoundationIndex(state, { type: 'tableau', index: 0 }, 0)).toBe(1);
+  });
+
+  it('legt nur einzelne, passende Karten ab', () => {
+    const state = emptyState();
+    state.tableau[0] = [card('C', 9), card('H', 8), card('S', 7)];
+    expect(findFoundationIndex(state, { type: 'tableau', index: 0 }, 0)).toBeNull();
+    expect(findFoundationIndex(state, { type: 'tableau', index: 0 }, 2)).toBeNull();
+
+    state.foundations[1] = [card('H', 1)];
+    state.tableau[1] = [card('H', 2), card('S', 4)];
+    expect(findFoundationIndex(state, { type: 'tableau', index: 1 }, 1)).toBeNull();
+
+    state.tableau[2] = [card('H', 2)];
+    expect(findFoundationIndex(state, { type: 'tableau', index: 2 }, 0)).toBe(1);
+  });
+
+  it('funktioniert auch für die offene Karte', () => {
+    const state = emptyState();
+    state.waste = [card('C', 1)];
+    expect(findFoundationIndex(state, { type: 'waste' }, 0)).toBe(3);
   });
 });
 

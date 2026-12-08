@@ -248,6 +248,21 @@ export function canMove(
   return canPlaceOnTableau(moving, state.tableau[destination.index]);
 }
 
+/** Returns the matching foundation index when this single card can be placed there. */
+export function findFoundationIndex(
+  state: GameState,
+  source: Source,
+  cardIndex: number,
+): number | null {
+  const moving = getMovingCards(state, source, cardIndex);
+  if (!moving || moving.length !== 1) return null;
+  const index = SUITS.indexOf(moving[0].suit);
+  if (index < 0) return null;
+  return canPlaceOnFoundation(moving[0], state.foundations[index], index)
+    ? index
+    : null;
+}
+
 /** Applies a move to the given state in place. Returns false when the move is invalid. */
 export function applyMove(
   state: GameState,

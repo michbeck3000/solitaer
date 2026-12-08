@@ -9,6 +9,7 @@ import {
   rankLabel,
   rankName,
   findAutoFinish,
+  findFoundationIndex,
   type Card,
   type Destination,
   type Move,
@@ -119,6 +120,7 @@ export class App {
   private autoFinishMoves: Move[] | null = null;
   private finishing = false;
   private suppressClick = false;
+  private lastTap: { key: string; at: number } | null = null;
   private elapsedMs = 0;
   private lastTick = performance.now();
 
@@ -218,6 +220,7 @@ export class App {
     this.lastTick = performance.now();
     this.selection = null;
     this.drag = null;
+    this.lastTap = null;
     this.autoFinishMoves = null;
     this.finishing = false;
     clearSave();
@@ -298,6 +301,7 @@ export class App {
     if (this.game.state.status === 'won') return;
     if (!this.game.undo()) return;
     this.selection = null;
+    this.lastTap = null;
     this.tick();
     this.refreshAutoFinish();
     this.render();
@@ -540,7 +544,7 @@ export class App {
         this.suppressClick = false;
         return;
       }
-      this.handleTap(event.target);
+      this.handleClick(event.target);
     });
 
     this.boardEl.addEventListener('pointerdown', (event) =>
@@ -650,6 +654,51 @@ export class App {
     if (window.matchMedia('(display-mode: standalone)').matches) {
       this.installBtn.hidden = true;
     }
+  }
+
+  private handleClick(target: EventTarget | null): void {
+    if (this.finishing) return;
+    const cardEl =
+      target instanceof HTMLElement
+        ? target.closest<HTMLElement>('.card')
+        : null;
+    const ref =
+      cardEl && !cardEl.classList.contains('back') ? parseCard(cardEl) : null;
+
+    if (!ref) {
+      this.lastTap = null;
+      this.handleTap(target);
+      return;
+    }
+
+    const key = `${ref.source.type}:${
+      ref.source.type === 'waste' ? 'waste' : ref.source.index
+    }:${ref.cardIndex}`;
+    const now = performance.now();
+
+    if (this.lastTap?.key === key && now - this.lastTap.at <= 400) {
+      this.lastTap = null;
+      if (this.moveToFoundation(ref)) return;
+      if (!this.selection && cardEl) this.trySelect(cardEl);
+      return;
+    }
+
+    this.lastTap = { key, at: now };
+    this.handleTap(target);
+  }
+
+  private moveToFoundation(ref: CardRef): boolean {
+    const index = findFoundationIndex(
+      this.game.state,
+      ref.source,
+      ref.cardIndex,
+    );
+    if (index === null) return false;
+    this.performMove(ref.source, ref.cardIndex, {
+      type: 'foundation',
+      index,
+    });
+    return true;
   }
 
   private handleTap(target: EventTarget | null): void {
@@ -780,6 +829,7 @@ export class App {
     if (!drag) return;
 
     this.selection = null;
+    this.lastTap = null;
     drag.active = true;
     this.boardEl
       .querySelectorAll('.can-drop, .drop-hover')
