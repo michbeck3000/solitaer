@@ -10,6 +10,7 @@ import {
   rankName,
   findAutoFinish,
   findFoundationIndex,
+  findUniqueTableauIndex,
   type Card,
   type Destination,
   type Move,
@@ -391,9 +392,10 @@ export class App {
       icon.textContent = '↻';
       stockSlot.append(icon);
     }
-    piles.append(stockSlot);
 
     const wasteSlot = el('div', 'slot');
+    wasteSlot.dataset.waste = '1';
+    wasteSlot.setAttribute('aria-label', 'Aufgedeckte Karte');
     const waste = this.game.state.waste;
     const topWaste = waste[waste.length - 1];
     if (topWaste) {
@@ -403,7 +405,7 @@ export class App {
     } else {
       wasteSlot.classList.add('empty');
     }
-    piles.append(wasteSlot);
+    piles.append(wasteSlot, stockSlot);
 
     this.topRowEl.append(foundations, piles);
   }
@@ -678,7 +680,7 @@ export class App {
 
     if (this.lastTap?.key === key && now - this.lastTap.at <= 400) {
       this.lastTap = null;
-      if (this.moveToFoundation(ref)) return;
+      if (this.autoPlace(ref)) return;
       if (!this.selection && cardEl) this.trySelect(cardEl);
       return;
     }
@@ -687,16 +689,31 @@ export class App {
     this.handleTap(target);
   }
 
-  private moveToFoundation(ref: CardRef): boolean {
-    const index = findFoundationIndex(
+  private autoPlace(ref: CardRef): boolean {
+    const foundationIndex = findFoundationIndex(
       this.game.state,
       ref.source,
       ref.cardIndex,
     );
-    if (index === null) return false;
+    if (foundationIndex !== null) {
+      this.performMove(ref.source, ref.cardIndex, {
+        type: 'foundation',
+        index: foundationIndex,
+      });
+      return true;
+    }
+
+    if (ref.source.type !== 'waste') return false;
+
+    const tableauIndex = findUniqueTableauIndex(
+      this.game.state,
+      ref.source,
+      ref.cardIndex,
+    );
+    if (tableauIndex === null) return false;
     this.performMove(ref.source, ref.cardIndex, {
-      type: 'foundation',
-      index,
+      type: 'tableau',
+      index: tableauIndex,
     });
     return true;
   }
@@ -776,7 +793,7 @@ export class App {
     }
     if (source.type === 'waste') {
       return this.topRowEl.querySelector<HTMLElement>(
-        '.piles > .slot:last-child > .card',
+        '[data-waste] > .card',
       );
     }
     return this.topRowEl.querySelector<HTMLElement>(

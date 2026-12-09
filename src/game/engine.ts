@@ -263,6 +263,22 @@ export function findFoundationIndex(
     : null;
 }
 
+/** Returns the only tableau column that accepts this card, or null when none or several do. */
+export function findUniqueTableauIndex(
+  state: GameState,
+  source: Source,
+  cardIndex: number,
+): number | null {
+  let found: number | null = null;
+  for (let index = 0; index < 7; index++) {
+    if (canMove(state, source, cardIndex, { type: 'tableau', index })) {
+      if (found !== null) return null;
+      found = index;
+    }
+  }
+  return found;
+}
+
 /** Applies a move to the given state in place. Returns false when the move is invalid. */
 export function applyMove(
   state: GameState,

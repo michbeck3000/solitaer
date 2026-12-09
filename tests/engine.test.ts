@@ -8,6 +8,7 @@ import {
   drawFromStock,
   findAutoFinish,
   findFoundationIndex,
+  findUniqueTableauIndex,
   isEndgame,
   isWon,
   mulberry32,
@@ -212,6 +213,27 @@ describe('Automatisch ablegen', () => {
     const state = emptyState();
     state.waste = [card('C', 1)];
     expect(findFoundationIndex(state, { type: 'waste' }, 0)).toBe(3);
+  });
+});
+
+describe('Einzige Spielfeldposition', () => {
+  it('findet genau eine legale Spalte', () => {
+    const state = emptyState();
+    state.waste = [card('H', 6)];
+    state.tableau[0] = [card('S', 7)];
+    expect(findUniqueTableauIndex(state, { type: 'waste' }, 0)).toBe(0);
+  });
+
+  it('meldet keine Position', () => {
+    const state = emptyState();
+    state.waste = [card('H', 6)];
+    expect(findUniqueTableauIndex(state, { type: 'waste' }, 0)).toBeNull();
+  });
+
+  it('meldet mehrere Positionen als mehrdeutig', () => {
+    const state = emptyState();
+    state.waste = [card('H', 13)];
+    expect(findUniqueTableauIndex(state, { type: 'waste' }, 0)).toBeNull();
   });
 });
 
