@@ -660,7 +660,7 @@ dialog.win h2 {
 
 @media (min-width: 620px) {
   #app {
-    padding-top: 14px;
+    padding-top: calc(14px + 15mm);
   }
 }
 
