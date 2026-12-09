@@ -105,10 +105,10 @@ button {
   gap: 0.35em;
   min-height: 50px;
   padding: 6px 10px;
-  border: 1.5px solid #ffffff38;
+  border: 1.5px solid #ffe27a4f;
   border-radius: 13px;
-  background: #ffffff17;
-  color: var(--text);
+  background: linear-gradient(180deg, #15513d, #0e3527);
+  color: #fffdf4;
   font-size: clamp(12.5px, 3.5vw, 17px);
   font-weight: 700;
   line-height: 1.1;
@@ -130,7 +130,7 @@ button {
 }
 
 .btn:active {
-  background: #ffffff2e;
+  background: #1d5f48;
   transform: scale(0.975);
 }
 
@@ -140,13 +140,19 @@ button {
 }
 
 .btn.secondary {
-  background: #ffffff10;
-  border-color: #ffffff2e;
+  background: #0c2c21;
+  border-color: #ffe27a33;
 }
 
-.btn.danger {
-  background: #b3261e;
-  border-color: #ffffff26;
+.btn.primary {
+  border-color: #ffffff5c;
+  background: linear-gradient(#ffe27a, var(--gold));
+  color: #3a2a00;
+  font-weight: 800;
+}
+
+.btn.primary:active {
+  background: linear-gradient(#ffdc63, #e9b62f);
 }
 
 .btn.wide {
@@ -546,10 +552,6 @@ button {
   min-height: 44px;
   padding: 0 18px;
   border-radius: 12px;
-  border: 1.5px solid #ffffff5c;
-  background: linear-gradient(#ffe27a, var(--gold));
-  color: #3a2a00;
-  font-weight: 800;
 }
 
 /* ---------- Dialogs ---------- */
