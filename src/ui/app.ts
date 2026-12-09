@@ -286,13 +286,15 @@ export class App {
         return;
       }
       const move = moves[index++];
+      const fromRects = this.captureMoveRects(move.source, move.cardIndex);
       if (!this.game.move(move.source, move.cardIndex, move.destination)) {
         this.finishing = false;
         this.afterAction();
         return;
       }
       this.render();
-      window.setTimeout(step, 140);
+      this.animateMove(move.destination, fromRects);
+      window.setTimeout(step, 180);
     };
     step();
   }
@@ -723,8 +725,16 @@ export class App {
 
     if (target.closest('[data-stock]')) {
       this.selection = null;
+      const stockCard = this.topRowEl.querySelector<HTMLElement>(
+        '[data-stock] .card',
+      );
+      const fromRect = stockCard?.getBoundingClientRect() ?? null;
+      const drewFromStock = this.game.state.stock.length > 0;
       if (this.game.draw()) {
         this.afterAction();
+        if (drewFromStock && fromRect) {
+          this.animateMove({ type: 'waste' }, [fromRect]);
+        }
       } else {
         this.render();
       }
@@ -801,33 +811,51 @@ export class App {
     );
   }
 
-  private performMove(
-    source: Source,
-    cardIndex: number,
-    destination: Destination,
-    animate = true,
-  ): void {
-    const fromRect =
-      animate && destination.type === 'foundation'
-        ? (this.findCardElement(source, cardIndex)?.getBoundingClientRect() ??
-          null)
-        : null;
+  /** Rects of every card that would move, measured before the move. */
+  private captureMoveRects(source: Source, cardIndex: number): DOMRect[] {
+    const moving = getMovingCards(this.game.state, source, cardIndex);
+    if (!moving || moving.length === 0) return [];
 
-    if (this.game.move(source, cardIndex, destination)) {
-      this.selection = null;
-      this.afterAction();
-      if (fromRect && destination.type === 'foundation') {
-        this.animateToFoundation(destination.index, fromRect);
-      }
-    } else {
-      this.render();
+    const rects: DOMRect[] = [];
+    for (let offset = 0; offset < moving.length; offset++) {
+      const element = this.findCardElement(source, cardIndex + offset);
+      if (!element) return [];
+      rects.push(element.getBoundingClientRect());
     }
+    return rects;
   }
 
-  private animateToFoundation(
-    foundationIndex: number,
-    fromRect: DOMRect,
+  private destinationCards(
+    target: Destination | { type: 'waste' },
+    count: number,
+  ): HTMLElement[] {
+    if (target.type === 'waste') {
+      const card = this.topRowEl.querySelector<HTMLElement>(
+        '[data-waste] > .card',
+      );
+      return card ? [card] : [];
+    }
+    if (target.type === 'foundation') {
+      const card = this.topRowEl.querySelector<HTMLElement>(
+        `.foundations .slot[data-drop="foundation:${target.index}"] > .card`,
+      );
+      return card ? [card] : [];
+    }
+    const column = this.tableauEl.querySelector<HTMLElement>(
+      `.column:nth-child(${target.index + 1})`,
+    );
+    if (!column) return [];
+    const cards = Array.from(
+      column.querySelectorAll<HTMLElement>(':scope > .card'),
+    );
+    return cards.slice(Math.max(0, cards.length - count));
+  }
+
+  private animateMove(
+    target: Destination | { type: 'waste' },
+    fromRects: DOMRect[],
   ): void {
+    if (fromRects.length === 0) return;
     if (
       typeof Element.prototype.animate !== 'function' ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -835,17 +863,21 @@ export class App {
       return;
     }
 
-    const card = this.topRowEl.querySelector<HTMLElement>(
-      `.foundations .slot[data-drop="foundation:${foundationIndex}"] > .card`,
-    );
-    if (!card) return;
+    // Erst nach dem finalen Layout messen, damit die Kartenabstände stimmen.
+    window.requestAnimationFrame(() => {
+      const cards = this.destinationCards(target, fromRects.length);
+      if (cards.length !== fromRects.length) return;
+      cards.forEach((card, index) => this.flyCard(card, fromRects[index]));
+    });
+  }
 
+  private flyCard(card: HTMLElement, fromRect: DOMRect): void {
     const toRect = card.getBoundingClientRect();
     const dx = Math.round(fromRect.left - toRect.left);
     const dy = Math.round(fromRect.top - toRect.top);
     if (dx === 0 && dy === 0) return;
 
-    card.classList.add('foundation-fly');
+    card.classList.add('card-fly');
     const animation = card.animate(
       [
         { transform: `translate3d(${dx}px, ${dy}px, 0)` },
@@ -859,10 +891,27 @@ export class App {
     );
 
     const cleanup = () => {
-      card.classList.remove('foundation-fly');
+      card.classList.remove('card-fly');
       animation.cancel();
     };
     animation.addEventListener('finish', cleanup, { once: true });
+  }
+
+  private performMove(
+    source: Source,
+    cardIndex: number,
+    destination: Destination,
+    animate = true,
+  ): void {
+    const fromRects = animate ? this.captureMoveRects(source, cardIndex) : [];
+
+    if (this.game.move(source, cardIndex, destination)) {
+      this.selection = null;
+      this.afterAction();
+      this.animateMove(destination, fromRects);
+    } else {
+      this.render();
+    }
   }
 
   // ---------- Drag & drop ----------

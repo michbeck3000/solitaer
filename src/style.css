@@ -427,7 +427,7 @@ button {
   outline-style: solid;
 }
 
-.card.foundation-fly {
+.card.card-fly {
   z-index: 80;
   pointer-events: none;
   will-change: transform;
