@@ -13,6 +13,7 @@ komplett offline spielbar.
 - Unbegrenzt rückgängig
 - Spielstand wird automatisch gespeichert und beim nächsten Start fortgesetzt
 - „Fertig spielen“-Knopf am Ende
+- Hinweis, wenn keine Lösung mehr möglich ist
 - Statistik (Spiele, Siege, Siegquote, Bestzeit, Serien)
 - Kurze Spielanleitung in der App
 - Installierbar über Chrome auf Android, läuft danach offline

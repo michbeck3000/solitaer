@@ -279,6 +279,55 @@ export function findUniqueTableauIndex(
   return found;
 }
 
+/**
+ * Returns true when no move can change the position anymore: no tableau move,
+ * no foundation move and no card in stock or waste that fits somewhere.
+ * Drawing would then only cycle the stock forever.
+ */
+export function isDeadEnd(state: GameState): boolean {
+  if (state.status !== 'playing') return false;
+
+  const fitsFoundation = (card: Card): boolean => {
+    const index = SUITS.indexOf(card.suit);
+    return canPlaceOnFoundation(card, state.foundations[index], index);
+  };
+
+  for (let columnIndex = 0; columnIndex < 7; columnIndex++) {
+    const column = state.tableau[columnIndex];
+    for (let start = 0; start < column.length; start++) {
+      const source: Source = { type: 'tableau', index: columnIndex };
+      if (!getMovingCards(state, source, start)) continue;
+
+      if (start === column.length - 1 && fitsFoundation(column[start])) {
+        return false;
+      }
+
+      for (let targetIndex = 0; targetIndex < 7; targetIndex++) {
+        if (targetIndex === columnIndex) continue;
+        if (
+          canMove(state, source, start, {
+            type: 'tableau',
+            index: targetIndex,
+          })
+        ) {
+          return false;
+        }
+      }
+    }
+  }
+
+  // Every card in stock and waste passes the top of the waste pile during a
+  // full draw cycle, so all of them are checked for a possible placement.
+  for (const card of [...state.waste, ...state.stock]) {
+    if (fitsFoundation(card)) return false;
+    if (state.tableau.some((column) => canPlaceOnTableau([card], column))) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
 /** Applies a move to the given state in place. Returns false when the move is invalid. */
 export function applyMove(
   state: GameState,

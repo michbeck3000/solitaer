@@ -10,6 +10,7 @@ import {
   findFoundationIndex,
   findUniqueTableauIndex,
   isEndgame,
+  isDeadEnd,
   isWon,
   mulberry32,
   type Card,
@@ -234,6 +235,55 @@ describe('Einzige Spielfeldposition', () => {
     const state = emptyState();
     state.waste = [card('H', 13)];
     expect(findUniqueTableauIndex(state, { type: 'waste' }, 0)).toBeNull();
+  });
+});
+
+describe('Keine Lösung mehr möglich', () => {
+  it('erkennt eine hoffnungslose Lage', () => {
+    const state = emptyState();
+    state.tableau[0] = [card('S', 9)];
+    state.tableau[1] = [card('H', 9)];
+    state.tableau[2] = [card('D', 9)];
+    state.stock = [card('C', 10, false), card('S', 2, false)];
+    expect(isDeadEnd(state)).toBe(true);
+  });
+
+  it('erkennt einen möglichen Spielfeldzug', () => {
+    const state = emptyState();
+    state.tableau[0] = [card('S', 10)];
+    state.tableau[1] = [card('H', 9), card('C', 8)];
+    expect(isDeadEnd(state)).toBe(false);
+  });
+
+  it('erkennt einen möglichen Ablagezug', () => {
+    const state = emptyState();
+    state.foundations[1] = [card('H', 1)];
+    state.tableau[0] = [card('H', 2)];
+    expect(isDeadEnd(state)).toBe(false);
+  });
+
+  it('erkennt eine Karte im Vorrat, die noch passt', () => {
+    const state = emptyState();
+    state.tableau[0] = [card('S', 9)];
+    state.stock = [card('H', 1, false)];
+    expect(isDeadEnd(state)).toBe(false);
+
+    const kingState = emptyState();
+    kingState.stock = [card('S', 13, false)];
+    expect(isDeadEnd(kingState)).toBe(false);
+  });
+
+  it('erkennt eine passende Karte auf der Ablage', () => {
+    const state = emptyState();
+    state.tableau[0] = [card('S', 7)];
+    state.waste = [card('H', 6)];
+    expect(isDeadEnd(state)).toBe(false);
+  });
+
+  it('meldet bei gewonnenem Spiel nichts', () => {
+    const state = emptyState();
+    state.status = 'won';
+    expect(isDeadEnd(state)).toBe(false);
   });
 });
 

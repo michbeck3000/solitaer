@@ -47,6 +47,14 @@
         Fertig spielen
       </button>
 
+      <div id="dead-end-notice" class="notice" role="alert" hidden>
+        <p class="notice-text">
+          Keine Lösung mehr möglich. Mit den jetzigen Karten lässt sich das
+          Spiel nicht mehr gewinnen.
+        </p>
+        <button id="dead-end-ok" class="btn notice-ok" type="button">OK</button>
+      </div>
+
       <dialog id="menu-dialog" class="dialog">
         <h2>Menü</h2>
         <div class="menu-list">
@@ -112,6 +120,11 @@
             Mit <b>Rückgängig</b> machst du jeden Zug rückgängig. Wenn nur noch
             offene Karten übrig sind, kannst du mit <b>Fertig spielen</b>
             abkürzen.
+          </p>
+          <p>
+            Wenn keine sinnvollen Züge mehr übrig sind, meldet die App, dass
+            keine Lösung mehr möglich ist. Danach kannst du einen Zug
+            rückgängig machen oder ein neues Spiel beginnen.
           </p>
           <p>
             Die goldenen Markierungen zeigen dir mögliche Ziele. Im <b>Menü</b>

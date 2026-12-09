@@ -11,6 +11,7 @@ import {
   findAutoFinish,
   findFoundationIndex,
   findUniqueTableauIndex,
+  isDeadEnd,
   type Card,
   type Destination,
   type Move,
@@ -120,6 +121,7 @@ export class App {
   private drag: DragState | null = null;
   private autoFinishMoves: Move[] | null = null;
   private finishing = false;
+  private deadEndDismissed = false;
   private suppressClick = false;
   private lastTap: { key: string; at: number } | null = null;
   private elapsedMs = 0;
@@ -143,6 +145,8 @@ export class App {
   private installBtn = mustGet<HTMLButtonElement>('menu-install');
   private hintsBtn = mustGet<HTMLButtonElement>('menu-hints');
   private dragLayer = mustGet<HTMLDivElement>('drag-layer');
+  private deadEndNotice = mustGet<HTMLDivElement>('dead-end-notice');
+  private deadEndOkBtn = mustGet<HTMLButtonElement>('dead-end-ok');
   private pendingConfirm: (() => void) | null = null;
   private installEvent: InstallPromptEvent | null = null;
 
@@ -165,6 +169,7 @@ export class App {
     this.lastTick = performance.now();
     this.syncHintsButton();
     this.bindEvents();
+    this.checkDeadEnd();
     this.setupInstallPrompt();
 
     window.setInterval(() => {
@@ -224,6 +229,8 @@ export class App {
     this.lastTap = null;
     this.autoFinishMoves = null;
     this.finishing = false;
+    this.deadEndDismissed = false;
+    this.hideDeadEndNotice();
     clearSave();
     this.render();
     this.saveNow();
@@ -249,6 +256,7 @@ export class App {
 
     if (this.game.state.status === 'won') {
       this.autoFinishMoves = null;
+      this.hideDeadEndNotice();
       this.stats = recordWin(this.stats, this.elapsedMs);
       saveStats(this.stats);
       clearSave();
@@ -260,6 +268,20 @@ export class App {
     this.refreshAutoFinish();
     this.render();
     this.saveNow();
+    this.checkDeadEnd();
+  }
+
+  private checkDeadEnd(): void {
+    if (this.deadEndDismissed) return;
+    if (this.finishing || this.game.state.status !== 'playing') return;
+    if (!isDeadEnd(this.game.state)) return;
+
+    this.deadEndDismissed = true;
+    this.deadEndNotice.hidden = false;
+  }
+
+  private hideDeadEndNotice(): void {
+    this.deadEndNotice.hidden = true;
   }
 
   private refreshAutoFinish(): void {
@@ -275,6 +297,7 @@ export class App {
     this.finishing = true;
     this.autoFinishMoves = null;
     this.selection = null;
+    this.hideDeadEndNotice();
     this.finishBtn.hidden = true;
     this.undoBtn.disabled = true;
 
@@ -305,6 +328,8 @@ export class App {
     if (!this.game.undo()) return;
     this.selection = null;
     this.lastTap = null;
+    this.deadEndDismissed = false;
+    this.hideDeadEndNotice();
     this.tick();
     this.refreshAutoFinish();
     this.render();
@@ -569,6 +594,9 @@ export class App {
       this.requestNewGame(),
     );
     this.finishBtn.addEventListener('click', () => this.runAutoFinish());
+    this.deadEndOkBtn.addEventListener('click', () =>
+      this.hideDeadEndNotice(),
+    );
 
     mustGet<HTMLButtonElement>('btn-menu').addEventListener('click', () => {
       this.menuDialog.showModal();
@@ -907,6 +935,7 @@ export class App {
 
     if (this.game.move(source, cardIndex, destination)) {
       this.selection = null;
+      this.deadEndDismissed = false;
       this.afterAction();
       this.animateMove(destination, fromRects);
     } else {
