@@ -113,6 +113,7 @@ button {
   font-weight: 700;
   line-height: 1.1;
   cursor: pointer;
+  box-shadow: 0 3px 9px #00000059;
   transition:
     background 120ms ease,
     transform 80ms ease,
@@ -132,6 +133,7 @@ button {
 .btn:active {
   background: #1d5f48;
   transform: scale(0.975);
+  box-shadow: 0 1px 5px #00000059;
 }
 
 .btn:disabled {
