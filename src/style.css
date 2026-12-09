@@ -52,7 +52,7 @@ button {
   max-width: 560px;
   margin: 0 auto;
   padding:
-    calc(28px + env(safe-area-inset-top))
+    calc(28px + 15mm + env(safe-area-inset-top))
     calc(6px + env(safe-area-inset-right))
     calc(6px + env(safe-area-inset-bottom))
     calc(6px + env(safe-area-inset-left));
