@@ -348,6 +348,7 @@ export class App {
 
   private toggleHints(): void {
     this.settings = { ...this.settings, hints: !this.settings.hints };
+    this.lastTap = null;
     saveSettings(this.settings);
     this.syncHintsButton();
     this.render();
@@ -708,7 +709,11 @@ export class App {
     }:${ref.cardIndex}`;
     const now = performance.now();
 
-    if (this.lastTap?.key === key && now - this.lastTap.at <= 400) {
+    if (
+      this.settings.hints &&
+      this.lastTap?.key === key &&
+      now - this.lastTap.at <= 400
+    ) {
       this.lastTap = null;
       if (this.autoPlace(ref)) return;
       if (!this.selection && cardEl) this.trySelect(cardEl);
