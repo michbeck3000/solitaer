@@ -703,7 +703,7 @@ export class App {
       return true;
     }
 
-    if (ref.source.type !== 'waste') return false;
+    if (ref.source.type === 'foundation') return false;
 
     const tableauIndex = findUniqueTableauIndex(
       this.game.state,

@@ -8,7 +8,7 @@ komplett offline spielbar.
 
 - Klondike mit einer Karte pro Zug
 - Bedienung per Tippen **und** Ziehen
-- Doppeltipp legt die oberste Karte automatisch auf den passenden Ablagestapel
+- Doppeltipp legt Karten automatisch ab, wenn das Ziel eindeutig ist
 - Zugtipps (goldene Zielmarkierungen) im Menü an- und ausschaltbar
 - Unbegrenzt rückgängig
 - Spielstand wird automatisch gespeichert und beim nächsten Start fortgesetzt
