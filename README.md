@@ -1,4 +1,4 @@
-# Hoefis Solitär ♠ ♥ ♦ ♣
+# Solitär ♠ ♥ ♦ ♣
 
 Klondike-Solitär als installierbare Web-App (PWA). Große,
 kontrastreiche Karten, deutsche Oberfläche, keine Werbung, kein Tracking und
