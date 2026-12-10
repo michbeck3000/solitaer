@@ -381,6 +381,10 @@ button {
   visibility: hidden;
 }
 
+.card.card-ghost {
+  pointer-events: none;
+}
+
 .card.back {
   overflow: hidden;
   border-color: #ffffff52;

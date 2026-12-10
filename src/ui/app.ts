@@ -310,13 +310,14 @@ export class App {
       }
       const move = moves[index++];
       const fromRects = this.captureMoveRects(move.source, move.cardIndex);
+      const foundationGhost = this.captureFoundationGhost(move.destination);
       if (!this.game.move(move.source, move.cardIndex, move.destination)) {
         this.finishing = false;
         this.afterAction();
         return;
       }
       this.render();
-      this.animateMove(move.destination, fromRects);
+      this.animateMove(move.destination, fromRects, foundationGhost);
       window.setTimeout(step, 180);
     };
     step();
@@ -887,6 +888,7 @@ export class App {
   private animateMove(
     target: Destination | { type: 'waste' },
     fromRects: DOMRect[],
+    foundationGhost: HTMLElement | null = null,
   ): void {
     if (fromRects.length === 0) return;
     if (
@@ -900,15 +902,34 @@ export class App {
     window.requestAnimationFrame(() => {
       const cards = this.destinationCards(target, fromRects.length);
       if (cards.length !== fromRects.length) return;
-      cards.forEach((card, index) => this.flyCard(card, fromRects[index]));
+
+      // Die vorherige oberste Karte eines As-Stapels bleibt während des Flugs
+      // sichtbar, damit der Stapel nicht kurz leer wirkt.
+      if (foundationGhost && target.type === 'foundation' && cards[0]) {
+        foundationGhost.classList.add('card-ghost');
+        foundationGhost.classList.remove('selected');
+        foundationGhost.setAttribute('aria-hidden', 'true');
+        cards[0].parentElement?.insertBefore(foundationGhost, cards[0]);
+      }
+
+      cards.forEach((card, index) => {
+        this.flyCard(card, fromRects[index], index === 0 ? foundationGhost : null);
+      });
     });
   }
 
-  private flyCard(card: HTMLElement, fromRect: DOMRect): void {
+  private flyCard(
+    card: HTMLElement,
+    fromRect: DOMRect,
+    foundationGhost: HTMLElement | null = null,
+  ): void {
     const toRect = card.getBoundingClientRect();
     const dx = Math.round(fromRect.left - toRect.left);
     const dy = Math.round(fromRect.top - toRect.top);
-    if (dx === 0 && dy === 0) return;
+    if (dx === 0 && dy === 0) {
+      foundationGhost?.remove();
+      return;
+    }
 
     card.classList.add('card-fly');
     const animation = card.animate(
@@ -926,6 +947,7 @@ export class App {
     const cleanup = () => {
       card.classList.remove('card-fly');
       animation.cancel();
+      foundationGhost?.remove();
     };
     animation.addEventListener('finish', cleanup, { once: true });
   }
@@ -937,15 +959,32 @@ export class App {
     animate = true,
   ): void {
     const fromRects = animate ? this.captureMoveRects(source, cardIndex) : [];
+    const foundationGhost = animate
+      ? this.captureFoundationGhost(destination)
+      : null;
 
     if (this.game.move(source, cardIndex, destination)) {
       this.selection = null;
       this.deadEndDismissed = false;
       this.afterAction();
-      this.animateMove(destination, fromRects);
+      this.animateMove(destination, fromRects, foundationGhost);
     } else {
       this.render();
     }
+  }
+
+  /**
+   * Clones the card that is currently visible on a foundation pile. It stays
+   * below the flying card during the animation, so the pile does not look
+   * empty while the top card is still on its way.
+   */
+  private captureFoundationGhost(destination: Destination): HTMLElement | null {
+    if (destination.type !== 'foundation') return null;
+    if (this.game.state.foundations[destination.index].length === 0) return null;
+    const top = this.topRowEl.querySelector<HTMLElement>(
+      `.foundations .slot[data-drop="foundation:${destination.index}"] > .card`,
+    );
+    return top ? (top.cloneNode(true) as HTMLElement) : null;
   }
 
   // ---------- Drag & drop ----------
