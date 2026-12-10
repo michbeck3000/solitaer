@@ -1,6 +1,6 @@
 # Hoefis Solitär ♠ ♥ ♦ ♣
 
-Klondike-Solitär für Android – als installierbare Web-App (PWA). Große,
+Klondike-Solitär als installierbare Web-App (PWA). Große,
 kontrastreiche Karten, deutsche Oberfläche, keine Werbung, kein Tracking und
 komplett offline spielbar.
 
@@ -16,7 +16,7 @@ komplett offline spielbar.
 - Hinweis, wenn keine Lösung mehr möglich ist
 - Statistik (Spiele, Siege, Siegquote, Bestzeit, Serien)
 - Kurze Spielanleitung in der App
-- Installierbar über Chrome auf Android, läuft danach offline
+- Installierbar über Chrome oder Safari, läuft danach offline
 
 ## Entwicklung
 
@@ -44,12 +44,18 @@ GitHub-Pages-Projekt `michbeck3000/solitaer`.
 
 Adresse danach: <https://michbeck3000.github.io/solitaer/>
 
-## Auf dem Handy installieren
+## Auf Android installieren
 
 1. Die Adresse in **Chrome** auf dem Android-Handy öffnen.
 2. Auf das Drei-Punkte-Menü tippen und **„App installieren“** bzw.
    **„Zum Startbildschirm hinzufügen“** wählen.
 3. Bestätigen. Das Icon „Solitär“ erscheint auf dem Startbildschirm.
+
+## Auf iOS installieren
+
+1. Die Adresse in **Safari** öffnen.
+2. "Teilen" öffnen **„zum Home-Bildschirm“** wählen.
+3. Hinzufügen. Das Icon „Solitär“ erscheint auf dem Startbildschirm.
 
 Danach startet die App im Vollbild und funktioniert ohne Internet. Updates
 werden beim nächsten Start automatisch geladen.
